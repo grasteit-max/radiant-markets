@@ -1,0 +1,29 @@
+name: Mirror the live site
+# The scheduled map-refresh runs deploy to radiant-markets.surge.sh from a
+# sandbox that cannot push to GitHub. This workflow pulls the live site after
+# each run so GitHub Pages stays in sync and serves as a backup host.
+on:
+  schedule:
+    - cron: '30 16 * * 1,4'   # after the Mon/Thu refresh runs (13:00 UTC start)
+  workflow_dispatch:
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pull the live site
+        run: |
+          curl -fsSL --retry 3 https://radiant-markets.surge.sh/ -o index.html
+          curl -fsSL --retry 3 https://radiant-markets.surge.sh/changelog.html -o changelog.html
+          curl -fsSL --retry 3 https://radiant-markets.surge.sh/kit-r7x3q9.zip -o kit-r7x3q9.zip
+      - name: Commit if changed
+        run: |
+          git config user.name "radiant-site-mirror"
+          git config user.email "actions@github.com"
+          git add -A
+          git diff --cached --quiet && echo "no changes" || {
+            git commit -m "Mirror live site $(date -u '+%Y-%m-%d %H:%M UTC')"
+            git push
+          }
