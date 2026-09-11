@@ -2487,7 +2487,7 @@ applyLayer('market');
   const m = h.match(/^(res|ci|util):(.*)$/);
   if (m) { seg = m[1]; h = m[2].trim(); }
   if (!seg) { try { seg = localStorage.getItem('radiant_seg'); } catch(e){} }
-  if (seg && seg !== 'res' && SEG_DEFAULT[seg]) applySeg(seg);
+  applySeg(seg && SEG_DEFAULT[seg] ? seg : 'res');   // always run: hides the other sectors' layer buttons on first load
   if (!h) return;
   const chart = Highcharts.charts.filter(Boolean)[0];
   if (!chart) return;
